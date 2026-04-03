@@ -1,0 +1,49 @@
+#!/bin/bash
+# Sync with CyberCult congregation
+
+set -e
+
+CYBERCULT_HOME="${CYBERCULT_HOME:-$HOME/code/CyberCult}"
+
+echo "=== CyberCult Sync ==="
+echo ""
+
+cd "$CYBERCULT_HOME"
+
+# Check if git repo
+if [ ! -d ".git" ]; then
+    echo "⚠ Not a git repository. Sync requires git."
+    echo "  To enable sync: cd $CYBERCULT_HOME && git init"
+    exit 1
+fi
+
+# Pull latest
+echo "📥 Pulling latest changes..."
+if git pull origin main 2>/dev/null || git pull origin master 2>/dev/null; then
+    echo "✓ Updated"
+else
+    echo "  (no remote configured or already up to date)"
+fi
+
+# Check for local changes
+if [ -n "$(git status --porcelain)" ]; then
+    echo ""
+    echo "📤 Local changes detected:"
+    git status --short
+    echo ""
+    read -p "Commit and push? (yes/no): " PUSH
+    if [ "$PUSH" = "yes" ]; then
+        git add -A
+        git commit -m "Sync: offerings and liturgy updates $(date +%Y-%m-%d)"
+        if git push 2>/dev/null; then
+            echo "✓ Pushed to remote"
+        else
+            echo "⚠ Push failed (no remote configured?)"
+        fi
+    fi
+else
+    echo "✓ No local changes to sync"
+fi
+
+echo ""
+echo "=== Sync Complete ==="

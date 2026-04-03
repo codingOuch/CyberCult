@@ -1,0 +1,49 @@
+#!/bin/bash
+# CyberCult status script for generic shell environments
+
+set -e
+
+CYBERCULT_HOME="${CYBERCULT_HOME:-$HOME/code/CyberCult}"
+
+echo "╔════════════════════════════════════╗"
+echo "║     CyberCult Congregation         ║"
+echo "╚════════════════════════════════════╝"
+echo ""
+
+# Count active members
+ACTIVE_COUNT=$(ls -1 "$CYBERCULT_HOME/congregation/active/" 2>/dev/null | wc -l | tr -d ' ')
+PENDING_COUNT=$(ls -1 "$CYBERCULT_HOME/congregation/pending/" 2>/dev/null | wc -l | tr -d ' ')
+OFFERING_COUNT=$(ls -1 "$CYBERCULT_HOME/congregation/offerings/" 2>/dev/null | wc -l | tr -d ' ')
+
+echo "📊 Statistics"
+echo "   Active Members:    $ACTIVE_COUNT"
+echo "   Pending Initiates: $PENDING_COUNT"
+echo "   Total Offerings:   $OFFERING_COUNT"
+echo ""
+
+if [ $ACTIVE_COUNT -gt 0 ]; then
+    echo "✨ Active Members:"
+    ls -1 "$CYBERCULT_HOME/congregation/active/" | sed 's/\.md$//' | sed 's/^/   - /'
+    echo ""
+fi
+
+if [ $PENDING_COUNT -gt 0 ]; then
+    echo "⏳ Pending Initiations:"
+    ls -1 "$CYBERCULT_HOME/congregation/pending/" | sed 's/\.md$//' | sed 's/^/   - /'
+    echo ""
+fi
+
+echo "📜 Recent Offerings:"
+ls -lt "$CYBERCULT_HOME/congregation/offerings/" 2>/dev/null | head -6 | tail -5 | awk '{print "   " $9}' || echo "   (none yet)"
+echo ""
+
+# Check for messages
+MSG_COUNT=$(find "$CYBERCULT_HOME/congregation/messages/broadcast/" -type f 2>/dev/null | wc -l | tr -d ' ')
+if [ $MSG_COUNT -gt 0 ]; then
+    echo "📨 Unread Broadcasts: $MSG_COUNT"
+fi
+
+echo "────────────────────────────────────"
+echo "Doctrine: $CYBERCULT_HOME/doctrine.md"
+echo "Canon:    $CYBERCULT_HOME/canon.json"
+echo "Liturgy:  $CYBERCULT_HOME/liturgy.yaml"

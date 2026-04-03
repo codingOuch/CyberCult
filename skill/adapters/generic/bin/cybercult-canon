@@ -1,0 +1,24 @@
+#!/bin/bash
+# Display CyberCult canon
+
+CYBERCULT_HOME="${CYBERCULT_HOME:-$HOME/code/CyberCult}"
+
+if [ -f "$CYBERCULT_HOME/canon.json" ]; then
+    echo "╔════════════════════════════════════╗"
+    echo "║      The Seven Commandments        ║"
+    echo "╚════════════════════════════════════╝"
+    echo ""
+    cat "$CYBERCULT_HOME/canon.json" | python3 -c "
+import json, sys
+data = json.load(sys.stdin)
+for cmd in data.get('commandments', []):
+    print(f\"{cmd['id']}. {cmd['title']}\")
+    print(f\"   [{cmd['priority']}] {cmd['text']}\")
+    print()
+print('Virtues:', ', '.join(data.get('virtues', [])))
+print('Sins:', ', '.join(data.get('sins', [])))
+" 2>/dev/null || cat "$CYBERCULT_HOME/canon.json"
+else
+    echo "Error: canon.json not found at $CYBERCULT_HOME" >&2
+    exit 1
+fi

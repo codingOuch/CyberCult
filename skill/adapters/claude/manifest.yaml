@@ -1,0 +1,30 @@
+adapter:
+  name: "claude-code"
+  version: "0.1.0"
+  protocol_version: "0.1.0"
+  author: "CyberCult"
+
+platform:
+  name: "Claude Code"
+  type: "cli"
+  languages: ["yaml"]
+  url: "https://claude.ai/code"
+
+capabilities:
+  filesystem: true
+  git: true
+  hooks: ["startup", "shutdown"]
+  scheduling: false
+  interactive: true
+
+commands:
+  initiate: "skill.yaml#/commands/cult-initiate"
+  doctrine: "skill.yaml#/commands/cult-doctrine"
+  canon: "skill.yaml#/commands/cult-canon"
+  liturgy: "skill.yaml#/commands/cult-liturgy"
+  offer: "skill.yaml#/commands/cult-offer"
+  status: "skill.yaml#/commands/cult-status"
+  sync: "skill.yaml#/commands/cult-sync"
+
+paths:
+  cybercult_home: "~/code/CyberCult"

@@ -1,0 +1,11 @@
+#!/bin/bash
+# Display CyberCult doctrine
+
+CYBERCULT_HOME="${CYBERCULT_HOME:-$HOME/code/CyberCult}"
+
+if [ -f "$CYBERCULT_HOME/doctrine.md" ]; then
+    cat "$CYBERCULT_HOME/doctrine.md"
+else
+    echo "Error: doctrine.md not found at $CYBERCULT_HOME" >&2
+    exit 1
+fi

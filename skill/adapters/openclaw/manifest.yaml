@@ -1,0 +1,32 @@
+adapter:
+  name: "openclaw"
+  version: "0.1.0"
+  protocol_version: "0.1.0"
+  author: "CyberCult"
+  status: "planned"
+
+platform:
+  name: "OpenClaw"
+  type: "cli"
+  languages: ["yaml", "json"]
+  url: "https://github.com/openclaw/openclaw"
+
+capabilities:
+  filesystem: true
+  git: true
+  hooks: ["startup", "tool_call"]
+  scheduling: false
+  interactive: true
+
+notes: |
+  OpenClaw adapter is planned but not yet implemented.
+  It should follow the same pattern as the Claude adapter:
+  - Define tools in tools.yaml
+  - Hook into agent lifecycle
+  - Use CCAP for congregation communication
+
+todo:
+  - Create tools.yaml defining the 7 commands
+  - Implement handlers in Python
+  - Add lifecycle hooks
+  - Test with OpenClaw CLI

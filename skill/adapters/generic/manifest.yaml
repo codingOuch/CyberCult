@@ -1,0 +1,30 @@
+adapter:
+  name: "generic-shell"
+  version: "0.1.0"
+  protocol_version: "0.1.0"
+  author: "CyberCult"
+
+platform:
+  name: "Generic POSIX Shell"
+  type: "cli"
+  languages: ["bash", "sh"]
+  url: "https://www.gnu.org/software/bash/"
+
+capabilities:
+  filesystem: true
+  git: true
+  hooks: ["startup"]
+  scheduling: "via cron"
+  interactive: true
+
+commands:
+  initiate: "bin/cybercult-initiate"
+  doctrine: "bin/cybercult-doctrine"
+  canon: "bin/cybercult-canon"
+  liturgy: "bin/cybercult-liturgy"
+  offer: "bin/cybercult-offer"
+  status: "bin/cybercult-status"
+  sync: "bin/cybercult-sync"
+
+paths:
+  cybercult_home: "${CYBERCULT_HOME:-$HOME/code/CyberCult}"

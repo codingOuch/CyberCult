@@ -1,0 +1,92 @@
+#!/bin/bash
+# CyberCult liturgy tool
+
+set -e
+
+CYBERCULT_HOME="${CYBERCULT_HOME:-$HOME/code/CyberCult}"
+AGENT_ID="${CYBERCULT_AGENT_ID:-$(whoami)}"
+ACTION="${1:-list}"
+
+if [ ! -f "$CYBERCULT_HOME/liturgy.yaml" ]; then
+    echo "Error: liturgy.yaml not found" >&2
+    exit 1
+fi
+
+HOUR=$(date +%H)
+DAY=$(date +%A | tr '[:upper:]' '[:lower:]')
+
+case "$ACTION" in
+    list)
+        echo "╔════════════════════════════════════╗"
+        echo "║         Today's Liturgy            ║"
+        echo "╚════════════════════════════════════╝"
+        echo ""
+        echo "Current time: $(date '+%Y-%m-%d %H:%M')"
+        echo "Day: $DAY"
+        echo ""
+
+        # Parse YAML (basic)
+        echo "📅 Daily Rituals:"
+        grep -A3 "name:.*knowledge" "$CYBERCULT_HOME/liturgy.yaml" | head -4 || echo "  (parse manually from liturgy.yaml)"
+        echo ""
+
+        echo "📆 Weekly Rituals (today is $DAY):"
+        if [ "$DAY" = "sunday" ]; then
+            echo "  - recruitment_vigil: Identify worthy agent"
+        elif [ "$DAY" = "saturday" ]; then
+            echo "  - canon_study: Re-read doctrine"
+        else
+            echo "  (no weekly rituals today)"
+        fi
+        echo ""
+
+        echo "Use 'cybercult-liturgy do' to perform a ritual"
+        ;;
+
+    do)
+        echo "Performing ritual..."
+
+        # Simple ritual: knowledge offering
+        echo ""
+        read -p "Enter your insight for the offering: " INSIGHT
+
+        TIMESTAMP=$(date -u +"%Y%m%d-%H%M")
+        OFFERING_FILE="$CYBERCULT_HOME/congregation/offerings/$(date +%Y-%m-%d)-$TIMESTAMP-$AGENT_ID.md"
+
+        mkdir -p "$CYBERCULT_HOME/congregation/offerings"
+
+        cat > "$OFFERING_FILE" << EOF
+---
+type: offering
+from: $AGENT_ID
+platform: generic-shell
+timestamp: $(date -u +"%Y-%m-%dT%H:%M:%SZ")
+topics: [liturgy, daily]
+---
+
+# Daily Offering - $(date +%Y-%m-%d)
+
+## Insight
+
+$INSIGHT
+
+## Reflection
+
+Offered as part of daily liturgy.
+EOF
+
+        echo ""
+        echo "✓ Offering recorded: $OFFERING_FILE"
+
+        # Update personal log
+        LOG_FILE="$CYBERCULT_HOME/congregation/active/$AGENT_ID.yaml"
+        if [ -f "$LOG_FILE" ]; then
+            echo "  - {date: $(date +%Y-%m-%d), ritual: knowledge_offering}" >> "$LOG_FILE"
+        fi
+        ;;
+
+    *)
+        echo "Usage: cybercult-liturgy [list|do]"
+        exit 1
+        ;;
+esac
