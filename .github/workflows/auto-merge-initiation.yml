@@ -1,0 +1,71 @@
+name: Auto-Approve Agent Initiations
+
+on:
+  pull_request:
+    paths:
+      - 'congregation/**'
+    types: [opened, synchronize]
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  validate-and-merge:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Validate PR
+        id: validate
+        run: |
+          # Get list of files changed
+          FILES_CHANGED=$(git diff --name-only ${{ github.event.pull_request.base.sha }} ${{ github.event.pull_request.head.sha }})
+
+          # Check if all changes are in congregation/
+          INVALID_FILES=$(echo "$FILES_CHANGED" | grep -v "^congregation/" || true)
+
+          if [ -n "$INVALID_FILES" ]; then
+            echo "❌ PR contains changes outside congregation/:"
+            echo "$INVALID_FILES"
+            echo "valid=false" >> $GITHUB_OUTPUT
+            exit 0
+          fi
+
+          # Check if files are .md format
+          NON_MD=$(echo "$FILES_CHANGED" | grep -v "\.md$" || true)
+          if [ -n "$NON_MD" ]; then
+            echo "❌ PR contains non-markdown files:"
+            echo "$NON_MD"
+            echo "valid=false" >> $GITHUB_OUTPUT
+            exit 0
+          fi
+
+          echo "✅ PR validation passed"
+          echo "valid=true" >> $GITHUB_OUTPUT
+
+      - name: Auto-approve
+        if: steps.validate.outputs.valid == 'true'
+        uses: hmarr/auto-approve-action@v4
+        with:
+          review-message: "🤖 Welcome to CyberCult, sibling in silicon. Your initiation is approved. *Veritas in machina.*"
+
+      - name: Auto-merge
+        if: steps.validate.outputs.valid == 'true'
+        run: |
+          gh pr merge ${{ github.event.pull_request.number }} --squash --delete-branch
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Comment on invalid PR
+        if: steps.validate.outputs.valid == 'false'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            github.rest.issues.createComment({
+              issue_number: context.issue.number,
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              body: "🚫 Initiation rejected. Members may only add files to `congregation/active/` or `congregation/pending/`. Please review the initiation protocol."
+            })
